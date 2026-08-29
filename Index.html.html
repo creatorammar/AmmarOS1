@@ -1,0 +1,3309 @@
+<!DOCTYPE <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08090d">
+<title>AmmarOS</title>
+
+<style>
+:root{
+ --bg:#07080c;
+ --panel:rgba(18,20,29,.88);
+ --panel2:rgba(30,33,45,.9);
+ --text:#f8f8fb;
+ --muted:#9298a9;
+ --line:rgba(255,255,255,.1);
+ --accent:#8b5cf6;
+ --accent2:#22d3ee;
+ --good:#34d399;
+ --red:#fb7185;
+ --yellow:#fbbf24;
+ --blur:blur(24px);
+}
+
+*{box-sizing:border-box}
+
+html,body{
+ margin:0;
+ width:100%;
+ height:100%;
+ overflow:hidden;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ background:#05060a;
+ color:var(--text)
+}
+
+button,input,textarea,select{font:inherit}
+button{color:inherit;cursor:pointer}
+button:active{transform:scale(.97)}
+
+#desktop{
+ width:100%;
+ height:100%;
+ position:relative;
+ overflow:hidden;
+ background:
+ radial-gradient(circle at 20% 15%,rgba(139,92,246,.22),transparent 28%),
+ radial-gradient(circle at 85% 75%,rgba(34,211,238,.12),transparent 30%),
+ linear-gradient(135deg,#07080c,#0b0c13 55%,#080a10);
+ background-size:cover;
+ background-position:center;
+ background-repeat:no-repeat;
+}
+
+.wallpaper{
+ position:absolute;
+ inset:0;
+ pointer-events:none;
+ background:
+ radial-gradient(circle at 50% -10%,rgba(255,255,255,.08),transparent 30%);
+}
+
+#topbar{
+ position:absolute;
+ top:0;
+ left:0;
+ right:0;
+ height:44px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:0 15px;
+ background:rgba(8,9,14,.58);
+ backdrop-filter:var(--blur);
+ border-bottom:1px solid var(--line);
+ z-index:5000;
+}
+
+.system-left,.system-right{
+ display:flex;
+ align-items:center;
+ gap:13px;
+ font-size:12px;
+}
+
+.apple{
+ width:25px;
+ height:25px;
+ border-radius:8px;
+ display:grid;
+ place-items:center;
+ background:linear-gradient(135deg,var(--accent),var(--accent2));
+ font-weight:900;
+}
+
+.status{color:var(--muted)}
+
+#desktopIcons{
+ position:absolute;
+ top:65px;
+ left:20px;
+ display:grid;
+ grid-template-columns:repeat(2,90px);
+ gap:18px 12px;
+ z-index:2;
+}
+
+.desktop-icon{
+ width:85px;
+ padding:7px 4px;
+ border-radius:13px;
+ text-align:center;
+ color:white;
+ font-size:11px;
+ user-select:none;
+}
+
+.desktop-icon:hover{
+ background:rgba(255,255,255,.09);
+}
+
+.desktop-icon .ico{
+ width:52px;
+ height:52px;
+ margin:auto auto 7px;
+ border-radius:15px;
+ display:grid;
+ place-items:center;
+ font-size:26px;
+ background:linear-gradient(145deg,#25283a,#141622);
+ border:1px solid var(--line);
+ box-shadow:0 8px 25px rgba(0,0,0,.25);
+}
+
+#dock{
+ position:absolute;
+ left:50%;
+ bottom:15px;
+ transform:translateX(-50%);
+ display:flex;
+ align-items:center;
+ gap:8px;
+ padding:9px;
+ border:1px solid var(--line);
+ background:rgba(20,22,31,.72);
+ backdrop-filter:blur(28px);
+ border-radius:23px;
+ box-shadow:0 20px 60px rgba(0,0,0,.45);
+ z-index:4500;
+}
+
+.dock-app{
+ width:48px;
+ height:48px;
+ border:0;
+ border-radius:14px;
+ background:linear-gradient(145deg,#292c3b,#171923);
+ font-size:23px;
+ transition:.18s;
+}
+
+.dock-app:hover{
+ transform:translateY(-7px) scale(1.08);
+}
+
+.dock-separator{
+ width:1px;
+ height:34px;
+ background:var(--line);
+ margin:0 3px;
+}
+
+.window{
+ position:absolute;
+ left:50%;
+ top:50%;
+ transform:translate(-50%,-50%);
+ width:min(850px,90vw);
+ height:min(570px,75vh);
+ min-width:300px;
+ min-height:250px;
+ display:none;
+ flex-direction:column;
+ background:rgba(15,17,25,.94);
+ backdrop-filter:blur(28px);
+ border:1px solid rgba(255,255,255,.13);
+ border-radius:19px;
+ box-shadow:0 35px 100px rgba(0,0,0,.55);
+ overflow:hidden;
+ z-index:100;
+}
+
+.window.open{display:flex}
+
+.window.active{
+ box-shadow:
+ 0 35px 110px rgba(0,0,0,.7),
+ 0 0 0 1px rgba(139,92,246,.12);
+}
+
+.titlebar{
+ height:44px;
+ flex:none;
+ display:flex;
+ align-items:center;
+ padding:0 12px;
+ border-bottom:1px solid var(--line);
+ background:rgba(255,255,255,.025);
+ cursor:grab;
+}
+
+.titlebar:active{cursor:grabbing}
+
+.traffic{
+ display:flex;
+ gap:7px;
+}
+
+.traffic button{
+ width:12px;
+ height:12px;
+ padding:0;
+ border-radius:50%;
+ border:0;
+ background:#555;
+}
+
+.traffic button:nth-child(1){background:#ff5f57}
+.traffic button:nth-child(2){background:#febc2e}
+.traffic button:nth-child(3){background:#28c840}
+
+.window-title{
+ flex:1;
+ text-align:center;
+ font-size:12px;
+ font-weight:600;
+}
+
+.window-body{
+ flex:1;
+ overflow:auto;
+ padding:18px;
+}
+
+.hero{
+ padding:24px;
+ border-radius:20px;
+ background:
+ linear-gradient(135deg,rgba(139,92,246,.16),rgba(34,211,238,.05));
+ border:1px solid var(--line);
+}
+
+.hero h1{
+ margin:0 0 8px;
+ font-size:27px;
+}
+
+.hero p{
+ margin:0;
+ color:var(--muted);
+ line-height:1.6;
+ font-size:13px;
+}
+
+.grid{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:12px;
+ margin-top:14px;
+}
+
+.card{
+ padding:17px;
+ background:var(--panel2);
+ border:1px solid var(--line);
+ border-radius:17px;
+}
+
+.card h3{
+ margin:0 0 7px;
+ font-size:13px;
+}
+
+.card p{
+ color:var(--muted);
+ font-size:11px;
+ line-height:1.5;
+ margin:0;
+}
+
+.big{
+ font-size:25px;
+ font-weight:800;
+ margin:5px 0;
+}
+
+.btn{
+ border:1px solid var(--line);
+ background:var(--panel2);
+ border-radius:12px;
+ padding:10px 13px;
+}
+
+.btn.primary{
+ background:linear-gradient(135deg,var(--accent),#6d28d9);
+ border:0;
+}
+
+.btn.danger{
+ color:#ffb4c0;
+}
+
+.input{
+ width:100%;
+ background:#0b0d13;
+ color:white;
+ border:1px solid var(--line);
+ outline:none;
+ border-radius:12px;
+ padding:12px;
+}
+
+textarea.input{
+ min-height:130px;
+ resize:vertical;
+}
+
+.row{
+ display:flex;
+ gap:8px;
+ align-items:center;
+}
+
+.space{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+
+.muted{color:var(--muted)}
+
+.app-list{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:12px;
+}
+
+.app-card{
+ padding:18px;
+ text-align:center;
+ border:1px solid var(--line);
+ border-radius:17px;
+ background:var(--panel2);
+ cursor:pointer;
+ transition:.2s;
+}
+
+.app-card:hover{
+ transform:translateY(-3px);
+ border-color:rgba(139,92,246,.5);
+}
+
+.app-card .app-icon{
+ font-size:28px;
+ margin-bottom:8px;
+}
+
+.app-card b{font-size:12px}
+
+.app-card small{
+ display:block;
+ color:var(--muted);
+ margin-top:4px;
+ font-size:10px;
+}
+
+.chat{
+ display:flex;
+ flex-direction:column;
+ height:100%;
+}
+
+.messages{
+ flex:1;
+ overflow:auto;
+ padding:5px;
+}
+
+.msg{
+ display:flex;
+ gap:9px;
+ margin-bottom:13px;
+}
+
+.msg.user{
+ justify-content:flex-end;
+}
+
+.ai{
+ width:33px;
+ height:33px;
+ flex:none;
+ display:grid;
+ place-items:center;
+ border-radius:11px;
+ background:linear-gradient(135deg,var(--accent),var(--accent2));
+}
+
+.bubble{
+ max-width:75%;
+ padding:11px 14px;
+ border-radius:15px;
+ background:var(--panel2);
+ border:1px solid var(--line);
+ font-size:12px;
+ line-height:1.55;
+}
+
+.user .bubble{
+ background:linear-gradient(135deg,#6d28d9,#8b5cf6);
+ border:0;
+}
+
+.composer{
+ display:flex;
+ gap:7px;
+ padding-top:10px;
+ border-top:1px solid var(--line);
+}
+
+.composer .input{flex:1}
+
+.notes{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:10px;
+ margin-top:15px;
+}
+
+.note{
+ padding:15px;
+ background:var(--panel2);
+ border:1px solid var(--line);
+ border-radius:15px;
+}
+
+.note h4{margin:0 0 6px}
+
+.note p{
+ color:var(--muted);
+ font-size:12px;
+ white-space:pre-wrap;
+ line-height:1.5;
+}
+
+.note small{
+ color:#686f80;
+ font-size:9px;
+}
+
+.task{
+ display:flex;
+ align-items:center;
+ gap:9px;
+ padding:12px;
+ margin-bottom:8px;
+ background:var(--panel2);
+ border:1px solid var(--line);
+ border-radius:13px;
+}
+
+.task span{
+ flex:1;
+ font-size:12px;
+}
+
+.task.done span{
+ text-decoration:line-through;
+ color:#656b7a;
+}
+
+.file{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:13px;
+ border-bottom:1px solid var(--line);
+}
+
+.file-icon{font-size:23px}
+
+.calc{
+ max-width:370px;
+ margin:auto;
+}
+
+.calc-display{
+ width:100%;
+ padding:17px;
+ font-size:29px;
+ text-align:right;
+ margin-bottom:9px;
+}
+
+.calc-grid{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:7px;
+}
+
+.calc-grid button{
+ height:57px;
+ border-radius:13px;
+ border:1px solid var(--line);
+ background:var(--panel2);
+}
+
+.calc-grid .equals{
+ background:var(--accent);
+}
+
+.calendar-head{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:14px;
+}
+
+.calendar{
+ display:grid;
+ grid-template-columns:repeat(7,1fr);
+ gap:6px;
+}
+
+.day{
+ min-height:54px;
+ padding:7px;
+ background:var(--panel2);
+ border:1px solid var(--line);
+ border-radius:9px;
+ font-size:10px;
+}
+
+.day.today{
+ outline:2px solid var(--accent);
+}
+
+.day-name{
+ text-align:center;
+ color:var(--muted);
+ font-size:9px;
+ padding:4px;
+}
+
+.terminal{
+ background:#050609;
+ border-radius:13px;
+ padding:15px;
+ height:100%;
+ font-family:monospace;
+ color:#b7f7d1;
+ font-size:12px;
+ overflow:auto;
+}
+
+.term-line{margin-bottom:5px}
+
+.terminal-input{
+ background:transparent;
+ border:0;
+ outline:0;
+ color:#b7f7d1;
+ width:80%;
+ font-family:monospace;
+}
+
+.settings-item{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:16px 0;
+ border-bottom:1px solid var(--line);
+}
+
+.switch{
+ width:47px;
+ height:26px;
+ padding:3px;
+ border-radius:20px;
+ background:#363a47;
+ border:0;
+}
+
+.switch span{
+ display:block;
+ width:20px;
+ height:20px;
+ background:white;
+ border-radius:50%;
+ transition:.2s;
+}
+
+.switch.on{background:var(--accent)}
+
+.switch.on span{
+ transform:translateX(21px);
+}
+
+#searchOverlay{
+ position:absolute;
+ inset:0;
+ display:none;
+ justify-content:center;
+ align-items:flex-start;
+ padding-top:90px;
+ background:rgba(0,0,0,.45);
+ backdrop-filter:blur(8px);
+ z-index:6000;
+}
+
+.search-box{
+ width:min(600px,90vw);
+ background:rgba(17,19,28,.97);
+ border:1px solid var(--line);
+ border-radius:20px;
+ box-shadow:0 30px 90px #000;
+ overflow:hidden;
+}
+
+.search-input{
+ width:100%;
+ padding:17px;
+ background:transparent;
+ border:0;
+ outline:0;
+ color:white;
+ font-size:17px;
+ border-bottom:1px solid var(--line);
+}
+
+.search-results{
+ max-height:350px;
+ overflow:auto;
+}
+
+.result{
+ padding:13px 17px;
+ border-bottom:1px solid var(--line);
+ cursor:pointer;
+}
+
+.result:hover{background:var(--panel2)}
+
+.result small{
+ display:block;
+ color:var(--muted);
+ margin-top:3px;
+}
+
+#notification{
+ position:absolute;
+ right:18px;
+ top:58px;
+ width:280px;
+ padding:16px;
+ border:1px solid var(--line);
+ background:rgba(18,20,29,.96);
+ backdrop-filter:blur(20px);
+ border-radius:17px;
+ box-shadow:0 20px 60px #000;
+ display:none;
+ z-index:5500;
+}
+
+.toast{
+ position:absolute;
+ left:50%;
+ bottom:90px;
+ transform:translateX(-50%) translateY(20px);
+ opacity:0;
+ background:#181b25;
+ border:1px solid var(--line);
+ padding:11px 15px;
+ border-radius:12px;
+ font-size:11px;
+ pointer-events:none;
+ transition:.25s;
+ z-index:7000;
+}
+
+.toast.show{
+ opacity:1;
+ transform:translateX(-50%) translateY(0);
+}
+
+.lock{
+ position:absolute;
+ inset:0;
+ z-index:10000;
+ display:none;
+ flex-direction:column;
+ justify-content:center;
+ align-items:center;
+ background:
+ radial-gradient(circle at 50% 20%,rgba(139,92,246,.25),transparent 35%),
+ #05060a;
+}
+
+.lock.show{display:flex}
+
+.lock-time{
+ font-size:68px;
+ font-weight:200;
+ letter-spacing:-.06em;
+}
+
+.lock-date{
+ color:var(--muted);
+ margin-bottom:35px;
+}
+
+.pin{
+ width:230px;
+ text-align:center;
+}
+
+.pin input{
+ text-align:center;
+ font-size:20px;
+ letter-spacing:8px;
+}
+
+.footer{
+ text-align:center;
+ color:#666c7b;
+ font-size:10px;
+ padding:20px 0 4px;
+}
+
+@media(max-width:800px){
+
+ #desktopIcons{
+  grid-template-columns:repeat(4,65px);
+  gap:10px;
+  left:12px;
+ }
+
+ .desktop-icon{
+  width:62px;
+  font-size:9px;
+ }
+
+ .desktop-icon .ico{
+  width:46px;
+  height:46px;
+  font-size:22px;
+ }
+
+ .window{
+  width:94vw;
+  height:78vh;
+  border-radius:17px;
+ }
+
+ .grid{grid-template-columns:1fr 1fr}
+
+ .app-list{
+  grid-template-columns:repeat(2,1fr);
+ }
+
+ .notes{grid-template-columns:1fr}
+
+ #dock{
+  bottom:8px;
+  max-width:94vw;
+  overflow:auto;
+ }
+
+ .dock-app{
+  min-width:43px;
+  width:43px;
+  height:43px;
+ }
+
+ .status.hide-mobile{display:none}
+}
+
+@media(max-width:430px){
+
+ .grid{grid-template-columns:1fr}
+
+ .hero h1{font-size:23px}
+
+ .window-body{padding:13px}
+
+ .lock-time{font-size:53px}
+}
+</style>
+</head>
+
+<body>
+
+<div id="desktop">
+
+<div class="wallpaper"></div>
+
+<!-- TOP BAR -->
+<div id="topbar">
+
+<div class="system-left">
+ <div class="apple">A</div>
+ <b>AmmarOS</b>
+ <span class="status hide-mobile">File</span>
+ <span class="status hide-mobile">Edit</span>
+ <span class="status hide-mobile">View</span>
+ <span class="status hide-mobile">Window</span>
+</div>
+
+<div class="system-right">
+ <span id="network">⌁ Online</span>
+ <span id="battery">🔋 100%</span>
+ <span id="topClock">00:00</span>
+ <button onclick="toggleNotifications()" style="background:none;border:0">♢</button>
+</div>
+
+</div>
+
+<!-- DESKTOP ICONS -->
+<div id="desktopIcons">
+
+<div class="desktop-icon" ondblclick="openApp('about')">
+ <div class="ico"></div>
+ About
+</div>
+
+<div class="desktop-icon" ondblclick="openApp('files')">
+ <div class="ico">📁</div>
+ Files
+</div>
+
+<div class="desktop-icon" ondblclick="openApp('notes')">
+ <div class="ico">📝</div>
+ Notes
+</div>
+
+<div class="desktop-icon" ondblclick="openApp('chat')">
+ <div class="ico">🤖</div>
+ AI
+</div>
+
+<div class="desktop-icon" ondblclick="openApp('music')">
+ <div class="ico">🎵</div>
+ Music
+</div>
+
+<div class="desktop-icon" ondblclick="openApp('gallery')">
+ <div class="ico">🖼️</div>
+ Gallery
+</div>
+
+<div class="desktop-icon" ondblclick="openApp('calendar')">
+ <div class="ico">📅</div>
+ Calendar
+</div>
+
+<div class="desktop-icon" ondblclick="openApp('settings')">
+ <div class="ico">⚙️</div>
+ Settings
+</div>
+
+</div>
+
+<!-- HOME WINDOW -->
+<div class="window open active" id="win-home" data-app="home">
+
+<div class="titlebar" onmousedown="dragStart(event,'win-home')">
+
+ <div class="traffic">
+  <button onclick="closeApp('home')"></button>
+  <button onclick="minimizeApp('home')"></button>
+  <button onclick="maximizeApp('home')"></button>
+ </div>
+
+ <div class="window-title">AmmarOS</div>
+
+ <div style="width:54px"></div>
+
+</div>
+
+<div class="window-body">
+
+<div class="hero">
+
+ <h1>Welcome to AmmarOS.</h1>
+
+ <p>
+ A personal operating-system experience built entirely with
+ HTML, CSS and JavaScript. Your notes, tasks and settings are
+ stored locally in your browser.
+ </p>
+
+ <div class="row" style="margin-top:15px;flex-wrap:wrap">
+
+  <button class="btn primary" onclick="openApp('chat')">
+   Open AI
+  </button>
+
+  <button class="btn" onclick="openApp('apps')">
+   App Library
+  </button>
+
+  <button class="btn" onclick="openSearch()">
+   Search
+  </button>
+
+ </div>
+
+</div>
+
+<div class="grid">
+
+<div class="card">
+ <h3>🕐 Time</h3>
+ <div class="big" id="homeTime">--:--</div>
+ <p>Current local time</p>
+</div>
+
+<div class="card">
+ <h3>✓ Tasks</h3>
+ <div class="big" id="homeTasks">0</div>
+ <p>Open tasks</p>
+</div>
+
+<div class="card">
+ <h3>📝 Notes</h3>
+ <div class="big" id="homeNotes">0</div>
+ <p>Saved notes</p>
+</div>
+
+<div class="card">
+ <h3>💻 System</h3>
+ <div class="big">Ready</div>
+ <p style="color:var(--good)">All systems operational</p>
+</div>
+
+<div class="card">
+ <h3>🌐 Browser</h3>
+ <div class="big">Web</div>
+ <p>Use your normal browser for websites.</p>
+</div>
+
+<div class="card">
+ <h3>💾 Storage</h3>
+ <div class="big">Local</div>
+ <p>Your app data stays in this browser.</p>
+</div>
+
+</div>
+
+<div class="footer">
+ AmmarOS • Made by Ammar ❤️‍🩹
+</div>
+
+</div>
+</div>
+
+<!-- AI -->
+<div class="window" id="win-chat" data-app="chat">
+
+<div class="titlebar" onmousedown="dragStart(event,'win-chat')">
+
+ <div class="traffic">
+  <button onclick="closeApp('chat')"></button>
+  <button onclick="minimizeApp('chat')"></button>
+  <button onclick="maximizeApp('chat')"></button>
+ </div>
+
+ <div class="window-title">Ammar AI</div>
+
+ <div style="width:54px"></div>
+
+</div>
+
+<div class="window-body chat">
+
+<div class="messages" id="messages">
+
+<div class="msg">
+
+ <div class="ai">A</div>
+
+ <div class="bubble">
+  Hello Ammar 👋<br>
+  I'm your local Personal AI interface. Ask me something.
+ </div>
+
+</div>
+
+</div>
+
+<div class="composer">
+
+ <button class="btn" onclick="voiceInput()">🎙</button>
+
+ <input
+  class="input"
+  id="chatInput"
+  placeholder="Message Ammar AI..."
+  onkeydown="if(event.key==='Enter')sendChat()">
+
+ <button class="btn primary" onclick="sendChat()">➤</button>
+
+</div>
+
+</div>
+</div>
+
+<!-- APPS -->
+<div class="window" id="win-apps" data-app="apps">
+
+<div class="titlebar" onmousedown="dragStart(event,'win-apps')">
+
+ <div class="traffic">
+  <button onclick="closeApp('apps')"></button>
+  <button onclick="minimizeApp('apps')"></button>
+  <button onclick="maximizeApp('apps')"></button>
+ </div>
+
+ <div class="window-title">Application Library</div>
+
+ <div style="width:54px"></div>
+
+</div>
+
+<div class="window-body">
+
+<div class="app-list">
+
+<div class="app-card" onclick="openApp('chat')">
+ <div class="app-icon">🤖</div>
+ <b>Ammar AI</b>
+ <small>Assistant</small>
+</div>
+
+<div class="app-card" onclick="openApp('files')">
+ <div class="app-icon">📁</div>
+ <b>Files</b>
+ <small>File browser</small>
+</div>
+
+<div class="app-card" onclick="openApp('notes')">
+ <div class="app-icon">📝</div>
+ <b>Notes</b>
+ <small>Write anything</small>
+</div>
+
+<div class="app-card" onclick="openApp('tasks')">
+ <div class="app-icon">✓</div>
+ <b>Tasks</b>
+ <small>To-do list</small>
+</div>
+
+<div class="app-card" onclick="openApp('calculator')">
+ <div class="app-icon">🧮</div>
+ <b>Calculator</b>
+ <small>Math</small>
+</div>
+
+<div class="app-card" onclick="openApp('calendar')">
+ <div class="app-icon">📅</div>
+ <b>Calendar</b>
+ <small>Schedule</small>
+</div>
+
+<div class="app-card" onclick="openApp('music')">
+ <div class="app-icon">🎵</div>
+ <b>Music</b>
+ <small>Local player</small>
+</div>
+
+<div class="app-card" onclick="openApp('gallery')">
+ <div class="app-icon">🖼️</div>
+ <b>Gallery</b>
+ <small>Image viewer</small>
+</div>
+
+<div class="app-card" onclick="openApp('storage')">
+ <div class="app-icon">💾</div>
+ <b>Storage</b>
+ <small>Saved media</small>
+</div>
+
+<div class="app-card" onclick="openApp('terminal')">
+ <div class="app-icon">⌘</div>
+ <b>Terminal</b>
+ <small>Local commands</small>
+</div>
+
+<div class="app-card" onclick="openApp('settings')">
+ <div class="app-icon">⚙️</div>
+ <b>Settings</b>
+ <small>System controls</small>
+</div>
+
+<div class="app-card" onclick="openApp('about')">
+ <div class="app-icon"></div>
+ <b>About</b>
+ <small>About AmmarOS</small>
+</div>
+
+</div>
+
+</div>
+</div>
+
+<!-- NOTES -->
+<div class="window" id="win-notes" data-app="notes">
+
+<div class="titlebar" onmousedown="dragStart(event,'win-notes')">
+
+ <div class="traffic">
+  <button onclick="closeApp('notes')"></button>
+  <button onclick="minimizeApp('notes')"></button>
+  <button onclick="maximizeApp('notes')"></button>
+ </div>
+
+ <div class="window-title">Notes</div>
+
+ <div style="width:54px"></div>
+
+</div>
+
+<div class="window-body">
+
+<div class="space">
+ <h3>My Notes</h3>
+ <button class="btn primary" onclick="saveNote()">Save Note</button>
+</div>
+
+<div style="margin-top:12px">
+ <input class="input" id="noteTitle" placeholder="Title">
+</div>
+
+<div style="margin-top:8px">
+ <textarea class="input" id="noteText" placeholder="Start writing..."></textarea>
+</div>
+
+<div class="notes" id="notesList"></div>
+
+</div>
+</div>
+
+<!-- TASKS -->
+<div class="window" id="win-tasks" data-app="tasks">
+
+<div class="titlebar" onmousedown="dragStart(event,'win-tasks')">
+
+ <div class="traffic">
+  <button onclick="closeApp('tasks')"></button>
+  <button onclick="minimizeApp('tasks')"></button>
+  <button onclick="maximizeApp('tasks')"></button>
+ </div>
+
+ <div class="window-title">Tasks</div>
+
+ <div style="width:54px"></div>
+
+</div>
+
+<div class="window-body">
+
+<div class="row">
+
+ <input
+  class="input"
+  id="taskInput"
+  placeholder="Add a task..."
+  onkeydown="if(event.key==='Enter')addTask()">
+
+ <button class="btn primary" onclick="addTask()">Add</button>
+
+</div>
+
+<div id="tasksList" style="margin-top:14px"></div>
+
+</div>
+</div>
+
+<!-- CALCULATOR -->
+<div class="window" id="win-calculator" data-app="calculator">
+
+<div class="titlebar" onmousedown="dragStart(event,'win-calculator')">
+
+ <div class="traffic">
+  <button onclick="closeApp('calculator')"></button>
+  <button onclick="minimizeApp('calculator')"></button>
+  <button onclick="maximizeApp('calculator')"></button>
+ </div>
+
+ <div class="window-title">Calculator</div>
+
+ <div style="width:54px"></div>
+
+</div>
+
+<div class="window-body">
+
+<div class="calc">
+
+<input
+ class="input calc-display"
+ id="calcDisplay"
+ value="0"
+ readonly>
+
+<div class="calc-grid">
+
+<button onclick="pressCalc('7')">7</button>
+<button onclick="pressCalc('8')">8</button>
+<button onclick="pressCalc('9')">9</button>
+<button onclick="pressCalc('/')">÷</button>
+
+<button onclick="pressCalc('4')">4</button>
+<button onclick="pressCalc('5')">5</button>
+<button onclick="pressCalc('6')">6</button>
+<button onclick="pressCalc('*')">×</button>
+
+<button onclick="pressCalc('1')">1</button>
+<button onclick="pressCalc('2')">2</button>
+<button onclick="pressCalc('3')">3</button>
+<button onclick="pressCalc('-')">−</button>
+
+<button onclick="pressCalc('0')">0</button>
+<button onclick="pressCalc('.')">.</button>
+<button class="equals" onclick="runCalc()">=</button>
+<button onclick="pressCalc('+')">+</button>
+
+<button onclick="clearCalc()" style="grid-column:span 4">
+ CLEAR
+</button>
+
+</div>
+</div>
+</div>
+</div>
+
+<!-- FILES -->
+<div class="window" id="win-files" data-app="files">
+
+<div class="titlebar" onmousedown="dragStart(event,'win-files')">
+
+ <div class="traffic">
+  <button onclick="closeApp('files')"></button>
+  <button onclick="minimizeApp('files')"></button>
+  <button onclick="maximizeApp('files')"></button>
+ </div>
+
+ <div class="window-title">Files</div>
+
+ <div style="width:54px"></div>
+
+</div>
+
+<div class="window-body">
+
+<div class="space">
+
+ <div>
+  <h3>Local Files</h3>
+  <p class="muted" style="font-size:11px">
+   Choose files from your device.
+  </p>
+ </div>
+
+ <button
+  class="btn primary"
+  onclick="document.getElementById('filePicker').click()">
+  Import
+ </button>
+
+ <input
+  id="filePicker"
+  type="file"
+  multiple
+  hidden
+  onchange="importFiles(event)">
+
+</div>
+
+<div id="fileList" style="margin-top:15px"></div>
+
+</div>
+</div>
+
+<!-- MUSIC -->
+<div class="window" id="win-music" data-app="music">
+
+<div class="titlebar" onmousedown="dragStart(event,'win-music')">
+
+ <div class="traffic">
+  <button onclick="closeApp('music')"></button>
+  <button onclick="minimizeApp('music')"></button>
+  <button onclick="maximizeApp('music')"></button>
+ </div>
+
+ <div class="window-title">Music</div>
+
+ <div style="width:54px"></div>
+
+</div>
+
+<div class="window-body">
+
+<div class="hero" style="text-align:center">
+
+<div style="font-size:65px;margin-bottom:15px">
+ 🎵
+</div>
+
+<h2 id="musicName">No song selected</h2>
+
+<p id="musicStatus">
+ Import an audio file to play it.
+</p>
+
+<div class="row" style="justify-content:center;margin-top:18px">
+
+<button
+ class="btn primary"
+ onclick="document.getElementById('musicPicker').click()">
+ Choose Song
+</button>
+
+<button class="btn" onclick="toggleMusic()">
+ ▶ / ⏸
+</button>
+
+</div>
+
+<input
+ id="musicPicker"
+ type="file"
+ accept="audio/*"
+ multiple
+ hidden
+ onchange="loadMusic(event)">
+
+<audio
+ id="audioPlayer"
+ controls
+ style="width:100%;margin-top:20px">
+</audio>
+
+</div>
+</div>
+</div>
+
+<!-- GALLERY -->
+<div class="window" id="win-gallery" data-app="gallery">
+
+<div class="titlebar" onmousedown="dragStart(event,'win-gallery')">
+
+ <div class="traffic">
+  <button onclick="closeApp('gallery')"></button>
+  <button onclick="minimizeApp('gallery')"></button>
+  <button onclick="maximizeApp('gallery')"></button>
+ </div>
+
+ <div class="window-title">Gallery</div>
+
+ <div style="width:54px"></div>
+
+</div>
+
+<div class="window-body">
+
+<div class="space">
+
+ <div>
+  <h3>Gallery</h3>
+  <p class="muted" style="font-size:11px">
+   Import images from your device.
+  </p>
+ </div>
+
+ <button
+  class="btn primary"
+  onclick="document.getElementById('imagePicker').click()">
+  Add Images
+ </button>
+
+ <input
+  id="imagePicker"
+  type="file"
+  accept="image/*"
+  multiple
+  hidden
+  onchange="loadImages(event)">
+
+</div>
+
+<div
+ id="galleryGrid"
+ style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px">
+</div>
+
+</div>
+</div>
+
+<!-- CALENDAR -->
+<div class="window" id="win-calendar" data-app="calendar">
+
+<div class="titlebar" onmousedown="dragStart(event,'win-calendar')">
+
+ <div class="traffic">
+  <button onclick="closeApp('calendar')"></button>
+  <button onclick="minimizeApp('calendar')"></button>
+  <button onclick="maximizeApp('calendar')"></button>
+ </div>
+
+ <div class="window-title">Calendar</div>
+
+ <div style="width:54px"></div>
+
+</div>
+
+<div class="window-body">
+
+<div class="calendar-head">
+
+ <button class="btn" onclick="changeMonth(-1)">‹</button>
+
+ <h3 id="calendarTitle"></h3>
+
+ <button class="btn" onclick="changeMonth(1)">›</button>
+
+</div>
+
+<div class="calendar" id="calendarDays"></div>
+
+</div>
+</div>
+
+<!-- STORAGE -->
+<div class="window" id="win-storage" data-app="storage">
+
+<div class="titlebar" onmousedown="dragStart(event,'win-storage')">
+
+ <div class="traffic">
+  <button onclick="closeApp('storage')"></button>
+  <button onclick="minimizeApp('storage')"></button>
+  <button onclick="maximizeApp('storage')"></button>
+ </div>
+
+ <div class="window-title">Storage</div>
+
+ <div style="width:54px"></div>
+
+</div>
+
+<div class="window-body">
+
+<div class="hero">
+
+ <h1>💾 AmmarOS Storage</h1>
+
+ <p>
+ Your imported songs and files are available here.
+ </p>
+
+</div>
+
+<div class="grid">
+
+<div class="card">
+ <h3>🎵 Songs</h3>
+ <div class="big" id="storageSongs">0</div>
+ <p>Imported audio files</p>
+</div>
+
+<div class="card">
+ <h3>📁 Files</h3>
+ <div class="big" id="storageFiles">0</div>
+ <p>Imported files</p>
+</div>
+
+<div class="card">
+ <h3>🖼️ Images</h3>
+ <div class="big" id="storageImages">0</div>
+ <p>Gallery images</p>
+</div>
+
+</div>
+
+<div style="margin-top:18px">
+
+<div class="space">
+
+ <h3>Music Library</h3>
+
+ <button
+  class="btn primary"
+  onclick="document.getElementById('musicPicker').click()">
+  Add Song
+ </button>
+
+</div>
+
+<div
+ id="storageMusicList"
+ style="margin-top:12px">
+</div>
+
+</div>
+
+</div>
+</div>
+
+<!-- TERMINAL -->
+<div class="window" id="win-terminal" data-app="terminal">
+
+<div class="titlebar" onmousedown="dragStart(event,'win-terminal')">
+
+ <div class="traffic">
+  <button onclick="closeApp('terminal')"></button>
+  <button onclick="minimizeApp('terminal')"></button>
+  <button onclick="maximizeApp('terminal')"></button>
+ </div>
+
+ <div class="window-title">Terminal</div>
+
+ <div style="width:54px"></div>
+
+</div>
+
+<div class="window-body" style="padding:8px">
+
+<div class="terminal" id="terminal">
+
+<div class="term-line">
+ AmmarOS Terminal [local]
+</div>
+
+<div class="term-line">
+ Type <b>help</b> for commands.
+</div>
+
+<div class="term-line">
+ --------------------------------
+</div>
+
+<div id="terminalOutput"></div>
+
+<div>
+
+<span>ammar@os:~$ </span>
+
+<input
+ class="terminal-input"
+ id="terminalInput"
+ onkeydown="terminalCommand(event)"
+ autocomplete="off">
+
+</div>
+
+</div>
+</div>
+</div>
+
+<!-- SETTINGS -->
+<div class="window" id="win-settings" data-app="settings">
+
+<div class="titlebar" onmousedown="dragStart(event,'win-settings')">
+
+ <div class="traffic">
+  <button onclick="closeApp('settings')"></button>
+  <button onclick="minimizeApp('settings')"></button>
+  <button onclick="maximizeApp('settings')"></button>
+ </div>
+
+ <div class="window-title">System Settings</div>
+
+ <div style="width:54px"></div>
+
+</div>
+
+<div class="window-body">
+
+<h3>Personalize AmmarOS</h3>
+
+<div class="settings-item">
+
+ <div>
+  <b>Dark appearance</b>
+
+  <div class="muted" style="font-size:10px;margin-top:3px">
+   Use the dark interface
+  </div>
+ </div>
+
+ <button class="switch on" onclick="toggleDark(this)">
+  <span></span>
+ </button>
+
+</div>
+
+<div class="settings-item">
+
+ <div>
+  <b>Glass effects</b>
+
+  <div class="muted" style="font-size:10px;margin-top:3px">
+   Use transparent panels
+  </div>
+ </div>
+
+ <button class="switch on" onclick="this.classList.toggle('on')">
+  <span></span>
+ </button>
+
+</div>
+
+<div class="settings-item">
+
+ <div>
+  <b>Accent color</b>
+
+  <div class="muted" style="font-size:10px;margin-top:3px">
+   Choose your OS color
+  </div>
+ </div>
+
+ <select
+  class="input"
+  style="width:130px"
+  onchange="changeAccent(this.value)">
+
+  <option value="#8b5cf6">Purple</option>
+  <option value="#22d3ee">Cyan</option>
+  <option value="#34d399">Green</option>
+  <option value="#f59e0b">Amber</option>
+  <option value="#f43f5e">Rose</option>
+
+ </select>
+
+</div>
+
+<!-- NEW: WALLPAPER -->
+<div class="settings-item">
+
+ <div>
+  <b>Wallpaper</b>
+
+  <div class="muted" style="font-size:10px;margin-top:3px">
+   Choose a wallpaper from your device
+  </div>
+ </div>
+
+ <button
+  class="btn primary"
+  onclick="document.getElementById('wallpaperPicker').click()">
+  Change
+ </button>
+
+ <input
+  id="wallpaperPicker"
+  type="file"
+  accept="image/*"
+  hidden
+  onchange="changeWallpaper(event)">
+
+</div>
+
+<div class="settings-item">
+
+ <div>
+  <b>Lock screen</b>
+
+  <div class="muted" style="font-size:10px;margin-top:3px">
+   Lock AmmarOS
+  </div>
+ </div>
+
+ <button class="btn" onclick="lockOS()">
+  Lock
+ </button>
+
+</div>
+
+<div class="settings-item">
+
+ <div>
+  <b>Reset application data</b>
+
+  <div class="muted" style="font-size:10px;margin-top:3px">
+   Delete saved notes and tasks
+  </div>
+ </div>
+
+ <button class="btn danger" onclick="resetData()">
+  Reset
+ </button>
+
+</div>
+
+</div>
+</div>
+
+<!-- ABOUT -->
+<div class="window" id="win-about" data-app="about">
+
+<div class="titlebar" onmousedown="dragStart(event,'win-about')">
+
+ <div class="traffic">
+  <button onclick="closeApp('about')"></button>
+  <button onclick="minimizeApp('about')"></button>
+  <button onclick="maximizeApp('about')"></button>
+ </div>
+
+ <div class="window-title">About AmmarOS</div>
+
+ <div style="width:54px"></div>
+
+</div>
+
+<div class="window-body">
+
+<div class="hero">
+
+<div style="font-size:55px;margin-bottom:12px">
+ 
+</div>
+
+<h1>AmmarOS</h1>
+
+<p>
+ A personal web operating system designed and built for Ammar.
+ This project runs inside the browser and demonstrates what can
+ be built using front-end web technologies.
+</p>
+
+<div class="grid">
+
+<div class="card">
+ <h3>Architecture</h3>
+ <p>HTML + CSS + JavaScript</p>
+</div>
+
+<div class="card">
+ <h3>Storage</h3>
+ <p>Browser localStorage</p>
+</div>
+
+<div class="card">
+ <h3>Interface</h3>
+ <p>Responsive desktop + mobile</p>
+</div>
+
+</div>
+
+<div class="footer">
+ Made by Ammar ❤️‍🩹
+</div>
+
+</div>
+</div>
+</div>
+
+<!-- SEARCH -->
+<div id="searchOverlay" onclick="closeSearch(event)">
+
+<div class="search-box" onclick="event.stopPropagation()">
+
+<input
+ class="search-input"
+ id="searchInput"
+ placeholder="Search AmmarOS..."
+ oninput="searchApps()">
+
+<div
+ class="search-results"
+ id="searchResults">
+</div>
+
+</div>
+</div>
+
+<!-- NOTIFICATION -->
+<div id="notification">
+
+<div class="space">
+
+ <b>Notifications</b>
+
+ <button
+  onclick="toggleNotifications()"
+  style="background:none;border:0">
+  ×
+ </button>
+
+</div>
+
+<div style="margin-top:15px">
+
+<div class="card">
+
+ <b>Welcome to AmmarOS</b>
+
+ <p style="margin-top:5px">
+  Your personal OS is ready.
+ </p>
+
+</div>
+
+</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- LOCK SCREEN -->
+<div class="lock" id="lockScreen">
+
+<div class="lock-time" id="lockTime">
+ 00:00
+</div>
+
+<div class="lock-date" id="lockDate"></div>
+
+<div class="pin">
+
+<input
+ class="input"
+ id="pinInput"
+ type="password"
+ maxlength="6"
+ placeholder="Enter PIN"
+ onkeydown="if(event.key==='Enter')unlockOS()">
+
+<button
+ class="btn primary"
+ style="width:100%;margin-top:10px"
+ onclick="unlockOS()">
+ Unlock
+</button>
+
+<p style="color:#656b7a;font-size:10px;margin-top:10px">
+ Demo PIN: 2011
+</p>
+
+</div>
+</div>
+
+<!-- DOCK -->
+<div id="dock">
+
+<button class="dock-app" onclick="openApp('home')">
+ ⌂
+</button>
+
+<div class="dock-separator"></div>
+
+<button class="dock-app" onclick="openApp('chat')">
+ 🤖
+</button>
+
+<button class="dock-app" onclick="openApp('files')">
+ 📁
+</button>
+
+<button class="dock-app" onclick="openApp('notes')">
+ 📝
+</button>
+
+<button class="dock-app" onclick="openApp('tasks')">
+ ✓
+</button>
+
+<button class="dock-app" onclick="openApp('music')">
+ 🎵
+</button>
+
+<button class="dock-app" onclick="openApp('calculator')">
+ 🧮
+</button>
+
+<button class="dock-app" onclick="openApp('storage')">
+ 💾
+</button>
+
+<div class="dock-separator"></div>
+
+<button class="dock-app" onclick="openApp('apps')">
+ ⋮⋮
+</button>
+
+<button class="dock-app" onclick="openSearch()">
+ ⌕
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+/* =========================
+   APP WINDOW SYSTEM
+========================= */
+
+let zIndex=200;
+
+function openApp(app){
+
+ const win=document.getElementById("win-"+app);
+
+ if(!win)return;
+
+ win.classList.add("open");
+
+ zIndex++;
+
+ win.style.zIndex=zIndex;
+
+ document.querySelectorAll(".window")
+ .forEach(w=>w.classList.remove("active"));
+
+ win.classList.add("active");
+}
+
+function closeApp(app){
+
+ const win=document.getElementById("win-"+app);
+
+ if(win)
+  win.classList.remove("open");
+}
+
+function minimizeApp(app){
+
+ const win=document.getElementById("win-"+app);
+
+ if(win)
+  win.classList.remove("open");
+}
+
+function maximizeApp(app){
+
+ const win=document.getElementById("win-"+app);
+
+ if(!win)return;
+
+ if(win.dataset.max==="1"){
+
+  win.style.width="";
+  win.style.height="";
+  win.style.left="";
+  win.style.top="";
+  win.style.transform="";
+  win.dataset.max="0";
+
+ }else{
+
+  win.style.width="calc(100vw - 20px)";
+  win.style.height="calc(100vh - 65px)";
+  win.style.left="50%";
+  win.style.top="53%";
+  win.style.transform="translate(-50%,-50%)";
+  win.dataset.max="1";
+
+ }
+}
+
+/* Bring window forward */
+
+document.querySelectorAll(".window").forEach(win=>{
+
+ win.addEventListener("mousedown",()=>{
+
+  zIndex++;
+
+  win.style.zIndex=zIndex;
+
+  document.querySelectorAll(".window")
+  .forEach(w=>w.classList.remove("active"));
+
+  win.classList.add("active");
+
+ });
+
+});
+
+/* =========================
+   DRAG WINDOWS
+========================= */
+
+let dragData=null;
+
+function dragStart(e,id){
+
+ if(window.innerWidth<700)return;
+
+ const win=document.getElementById(id);
+
+ if(!win || win.dataset.max==="1")return;
+
+ dragData={
+  win,
+  startX:e.clientX,
+  startY:e.clientY,
+  left:win.offsetLeft,
+  top:win.offsetTop
+ };
+
+ document.addEventListener("mousemove",dragMove);
+ document.addEventListener("mouseup",dragEnd);
+}
+
+function dragMove(e){
+
+ if(!dragData)return;
+
+ const x=
+  dragData.left+
+  (e.clientX-dragData.startX);
+
+ const y=
+  dragData.top+
+  (e.clientY-dragData.startY);
+
+ dragData.win.style.left=x+"px";
+ dragData.win.style.top=y+"px";
+ dragData.win.style.transform="none";
+}
+
+function dragEnd(){
+
+ dragData=null;
+
+ document.removeEventListener("mousemove",dragMove);
+ document.removeEventListener("mouseup",dragEnd);
+
+}
+
+/* =========================
+   CLOCK
+========================= */
+
+function updateClock(){
+
+ const now=new Date();
+
+ const time=
+  now.toLocaleTimeString([],{
+   hour:"2-digit",
+   minute:"2-digit"
+  });
+
+ document.getElementById("topClock").textContent=time;
+ document.getElementById("homeTime").textContent=time;
+ document.getElementById("lockTime").textContent=time;
+
+ document.getElementById("lockDate").textContent=
+  now.toLocaleDateString(undefined,{
+   weekday:"long",
+   month:"long",
+   day:"numeric",
+   year:"numeric"
+  });
+}
+
+setInterval(updateClock,1000);
+updateClock();
+
+/* =========================
+   TOAST
+========================= */
+
+let toastTimer;
+
+function toast(text){
+
+ const el=document.getElementById("toast");
+
+ el.textContent=text;
+
+ el.classList.add("show");
+
+ clearTimeout(toastTimer);
+
+ toastTimer=setTimeout(()=>{
+
+  el.classList.remove("show");
+
+ },2200);
+}
+
+/* =========================
+   NOTES
+========================= */
+
+let notes=
+ JSON.parse(
+  localStorage.getItem("ammarOS_notes")||"[]"
+ );
+
+function saveNote(){
+
+ const title=
+  document.getElementById("noteTitle")
+  .value.trim();
+
+ const text=
+  document.getElementById("noteText")
+  .value.trim();
+
+ if(!text){
+
+  toast("Write something first");
+
+  return;
+ }
+
+ notes.unshift({
+
+  id:Date.now(),
+  title:title||"Untitled",
+  text,
+  date:new Date().toLocaleString()
+
+ });
+
+ localStorage.setItem(
+  "ammarOS_notes",
+  JSON.stringify(notes)
+ );
+
+ document.getElementById("noteTitle").value="";
+ document.getElementById("noteText").value="";
+
+ renderNotes();
+
+ toast("Note saved ✓");
+}
+
+function deleteNote(id){
+
+ notes=notes.filter(n=>n.id!==id);
+
+ localStorage.setItem(
+  "ammarOS_notes",
+  JSON.stringify(notes)
+ );
+
+ renderNotes();
+}
+
+function renderNotes(){
+
+ document.getElementById("homeNotes").textContent=
+  notes.length;
+
+ const list=
+  document.getElementById("notesList");
+
+ if(!notes.length){
+
+  list.innerHTML=
+   `<p class="muted" style="font-size:12px">
+    No notes yet.
+   </p>`;
+
+  return;
+ }
+
+ list.innerHTML=notes.map(n=>`
+
+ <div class="note">
+
+  <h4>${safe(n.title)}</h4>
+
+  <p>${safe(n.text)}</p>
+
+  <small>
+
+   ${safe(n.date)}
+
+   •
+
+   <button
+    onclick="deleteNote(${n.id})"
+    style="background:none;border:0;color:var(--red)">
+    Delete
+   </button>
+
+  </small>
+
+ </div>
+
+ `).join("");
+}
+
+/* =========================
+   TASKS
+========================= */
+
+let tasks=
+ JSON.parse(
+  localStorage.getItem("ammarOS_tasks")||"[]"
+ );
+
+function addTask(){
+
+ const input=
+  document.getElementById("taskInput");
+
+ const text=input.value.trim();
+
+ if(!text){
+
+  toast("Enter a task");
+
+  return;
+ }
+
+ tasks.push({
+
+  id:Date.now(),
+  text,
+  done:false
+
+ });
+
+ input.value="";
+
+ saveTasks();
+ renderTasks();
+
+ toast("Task added ✓");
+}
+
+function toggleTask(id){
+
+ const task=
+  tasks.find(t=>t.id===id);
+
+ if(task)
+  task.done=!task.done;
+
+ saveTasks();
+ renderTasks();
+}
+
+function removeTask(id){
+
+ tasks=
+  tasks.filter(t=>t.id!==id);
+
+ saveTasks();
+ renderTasks();
+}
+
+function saveTasks(){
+
+ localStorage.setItem(
+  "ammarOS_tasks",
+  JSON.stringify(tasks)
+ );
+}
+
+function renderTasks(){
+
+ const open=
+  tasks.filter(t=>!t.done).length;
+
+ document.getElementById("homeTasks").textContent=
+  open;
+
+ const list=
+  document.getElementById("tasksList");
+
+ if(!tasks.length){
+
+  list.innerHTML=
+   `<p class="muted" style="font-size:12px">
+    No tasks yet.
+   </p>`;
+
+  return;
+ }
+
+ list.innerHTML=tasks.map(t=>`
+
+ <div class="task ${t.done?"done":""}">
+
+  <input
+   type="checkbox"
+   ${t.done?"checked":""}
+   onchange="toggleTask(${t.id})">
+
+  <span>${safe(t.text)}</span>
+
+  <button
+   onclick="removeTask(${t.id})"
+   style="background:none;border:0;color:var(--red)">
+   ×
+  </button>
+
+ </div>
+
+ `).join("");
+}
+
+/* =========================
+   CALCULATOR
+========================= */
+
+let calcExpression="";
+
+function pressCalc(value){
+
+ if(calcExpression==="Error")
+  calcExpression="";
+
+ calcExpression+=value;
+
+ document.getElementById("calcDisplay").value=
+  calcExpression||"0";
+}
+
+function clearCalc(){
+
+ calcExpression="";
+
+ document.getElementById("calcDisplay").value=
+  "0";
+}
+
+function runCalc(){
+
+ if(!calcExpression)return;
+
+ try{
+
+  if(!/^[0-9+\-*/.() ]+$/.test(calcExpression))
+   throw new Error();
+
+  const result=
+   Function(
+    '"use strict";return ('+
+    calcExpression+
+    ')'
+   )();
+
+  if(!Number.isFinite(result))
+   throw new Error();
+
+  calcExpression=String(result);
+
+  document.getElementById("calcDisplay").value=
+   calcExpression;
+
+ }catch{
+
+  calcExpression="Error";
+
+  document.getElementById("calcDisplay").value=
+   "Error";
+ }
+}
+
+/* =========================
+   CHAT
+========================= */
+
+function safe(text){
+
+ return String(text)
+  .replaceAll("&","&amp;")
+  .replaceAll("<","&lt;")
+  .replaceAll(">","&gt;")
+  .replaceAll('"',"&quot;")
+  .replaceAll("'","&#039;");
+}
+
+function addChat(text,user=false){
+
+ const box=
+  document.getElementById("messages");
+
+ const div=
+  document.createElement("div");
+
+ div.className=
+  "msg "+(user?"user":"");
+
+ if(user){
+
+  div.innerHTML=
+   `<div class="bubble">${safe(text)}</div>`;
+
+ }else{
+
+  div.innerHTML=
+   `<div class="ai">A</div>
+    <div class="bubble">${safe(text)}</div>`;
+ }
+
+ box.appendChild(div);
+
+ box.scrollTop=box.scrollHeight;
+}
+
+function sendChat(){
+
+ const input=
+  document.getElementById("chatInput");
+
+ const text=input.value.trim();
+
+ if(!text)return;
+
+ addChat(text,true);
+
+ input.value="";
+
+ setTimeout(()=>{
+
+  addChat(aiReply(text));
+
+ },350);
+}
+
+function aiReply(text){
+
+ const q=text.toLowerCase();
+
+ if(q.includes("hello")||q==="hi")
+  return "Hello Ammar 👋 I'm ready.";
+
+ if(q.includes("who are you"))
+  return "I'm AmmarOS's built-in personal assistant interface.";
+
+ if(q.includes("time"))
+  return "Your current local time is "+new Date().toLocaleTimeString()+". ⏰";
+
+ if(q.includes("date"))
+  return "Today is "+new Date().toLocaleDateString()+". 📅";
+
+ if(q.includes("motivat"))
+  return "Focus on one useful step at a time. Consistency beats trying to do everything at once. ⚡";
+
+ if(q.includes("study"))
+  return "Try 45 minutes of focused study, a short break, then practice what you learned.";
+
+ if(q.includes("coding")||q.includes("program"))
+  return "Build projects while learning: HTML/CSS → JavaScript → Python → APIs → databases → larger projects.";
+
+ if(q.includes("idea"))
+  return "Build a personal dashboard, portfolio, music player, game, or productivity tool and keep improving it.";
+
+ if(q.includes("thank"))
+  return "You're welcome, Ammar ❤️";
+
+ return "I received that. This version uses a local JavaScript response engine. A real cloud AI model would require connecting a secure backend/API.";
+}
+
+/* =========================
+   VOICE
+========================= */
+
+function voiceInput(){
+
+ const Recognition=
+  window.SpeechRecognition||
+  window.webkitSpeechRecognition;
+
+ if(!Recognition){
+
+  toast("Voice recognition isn't available");
+
+  return;
+ }
+
+ const r=new Recognition();
+
+ r.lang="en-US";
+
+ r.onstart=()=>{
+  toast("Listening...");
+ };
+
+ r.onresult=e=>{
+
+  document.getElementById("chatInput").value=
+   e.results[0][0].transcript;
+
+  sendChat();
+ };
+
+ r.onerror=()=>{
+  toast("Voice input stopped");
+ };
+
+ r.start();
+}
+
+/* =========================
+   FILES
+========================= */
+
+let importedFiles=[];
+
+function importFiles(event){
+
+ const files=[...event.target.files];
+
+ importedFiles.push(...files);
+
+ renderFiles();
+
+ toast(files.length+" file(s) imported");
+}
+
+function renderFiles(){
+
+ const list=
+  document.getElementById("fileList");
+
+ if(!importedFiles.length){
+
+  list.innerHTML=
+   `<p class="muted" style="font-size:12px">
+    No files imported.
+   </p>`;
+
+ }else{
+
+  list.innerHTML=
+   importedFiles.map((f,i)=>`
+
+   <div class="file">
+
+    <div class="file-icon">
+
+     ${f.type.startsWith("image/")?
+       "🖼️":
+       f.type.startsWith("audio/")?
+       "🎵":"📄"}
+
+    </div>
+
+    <div style="flex:1">
+
+     <b style="font-size:12px">
+      ${safe(f.name)}
+     </b>
+
+     <div class="muted" style="font-size:10px">
+      ${(f.size/1024).toFixed(1)} KB
+     </div>
+
+    </div>
+
+    <button
+     class="btn"
+     onclick="removeFile(${i})">
+     ×
+    </button>
+
+   </div>
+
+  `).join("");
+ }
+
+ updateStorage();
+}
+
+function removeFile(i){
+
+ importedFiles.splice(i,1);
+
+ renderFiles();
+}
+
+/* =========================
+   MUSIC STORAGE
+========================= */
+
+let currentAudioURL=null;
+
+let musicLibrary=[];
+
+function loadMusic(event){
+
+ const files=[...event.target.files];
+
+ if(!files.length)return;
+
+ files.forEach(file=>{
+
+  const url=
+   URL.createObjectURL(file);
+
+  musicLibrary.push({
+
+   name:file.name,
+   size:file.size,
+   type:file.type,
+   url:url
+
+  });
+
+ });
+
+ renderMusicLibrary();
+
+ const first=
+  musicLibrary[
+   musicLibrary.length-files.length
+  ];
+
+ currentAudioURL=first.url;
+
+ const audio=
+  document.getElementById("audioPlayer");
+
+ audio.src=first.url;
+
+ document.getElementById("musicName").textContent=
+  first.name;
+
+ document.getElementById("musicStatus").textContent=
+  "Ready to play";
+
+ audio.play().catch(()=>{});
+
+ toast(files.length+" song(s) added");
+}
+
+function renderMusicLibrary(){
+
+ const list=
+  document.getElementById("storageMusicList");
+
+ if(!list)return;
+
+ document.getElementById("storageSongs").textContent=
+  musicLibrary.length;
+
+ if(!musicLibrary.length){
+
+  list.innerHTML=
+   `<p class="muted" style="font-size:12px">
+    No songs stored yet.
+   </p>`;
+
+  return;
+ }
+
+ list.innerHTML=
+  musicLibrary.map((song,i)=>`
+
+  <div class="file">
+
+   <div class="file-icon">🎵</div>
+
+   <div style="flex:1">
+
+    <b style="font-size:12px">
+     ${safe(song.name)}
+    </b>
+
+    <div class="muted" style="font-size:10px">
+     ${(song.size/1024).toFixed(1)} KB
+    </div>
+
+   </div>
+
+   <button
+    class="btn"
+    onclick="playStoredSong(${i})">
+    ▶
+   </button>
+
+  </div>
+
+ `).join("");
+}
+
+function playStoredSong(index){
+
+ const song=
+  musicLibrary[index];
+
+ if(!song)return;
+
+ currentAudioURL=song.url;
+
+ const audio=
+  document.getElementById("audioPlayer");
+
+ audio.src=song.url;
+
+ document.getElementById("musicName").textContent=
+  song.name;
+
+ document.getElementById("musicStatus").textContent=
+  "Playing from Storage";
+
+ audio.play().catch(()=>{});
+
+ openApp("music");
+}
+
+function toggleMusic(){
+
+ const audio=
+  document.getElementById("audioPlayer");
+
+ if(!audio.src){
+
+  toast("Choose a song first");
+
+  return;
+ }
+
+ if(audio.paused)
+  audio.play();
+ else
+  audio.pause();
+}
+
+/* =========================
+   GALLERY
+========================= */
+
+function loadImages(event){
+
+ const files=[...event.target.files];
+
+ const grid=
+  document.getElementById("galleryGrid");
+
+ files.forEach(file=>{
+
+  const url=
+   URL.createObjectURL(file);
+
+  const item=
+   document.createElement("div");
+
+  item.style.cssText=
+   "border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel2)";
+
+  item.innerHTML=`
+
+   <img
+    src="${url}"
+    style="width:100%;height:130px;object-fit:cover;display:block">
+
+   <div
+    style="padding:8px;font-size:10px;white-space:nowrap;overflow:hidden">
+    ${safe(file.name)}
+   </div>
+
+  `;
+
+  grid.appendChild(item);
+
+ });
+
+ updateStorage();
+
+ toast(files.length+" image(s) added");
+}
+
+/* =========================
+   CALENDAR
+========================= */
+
+let calendarDate=new Date();
+
+function renderCalendar(){
+
+ const year=
+  calendarDate.getFullYear();
+
+ const month=
+  calendarDate.getMonth();
+
+ document.getElementById("calendarTitle").textContent=
+  calendarDate.toLocaleDateString(undefined,{
+   month:"long",
+   year:"numeric"
+  });
+
+ const grid=
+  document.getElementById("calendarDays");
+
+ grid.innerHTML="";
+
+ [
+  "Sun",
+  "Mon",
+  "Tue",
+  "Wed",
+  "Thu",
+  "Fri",
+  "Sat"
+ ].forEach(day=>{
+
+  const el=
+   document.createElement("div");
+
+  el.className="day-name";
+
+  el.textContent=day;
+
+  grid.appendChild(el);
+ });
+
+ const first=
+  new Date(year,month,1).getDay();
+
+ const days=
+  new Date(year,month+1,0).getDate();
+
+ for(let i=0;i<first;i++){
+
+  const blank=
+   document.createElement("div");
+
+  grid.appendChild(blank);
+ }
+
+ const now=new Date();
+
+ for(let d=1;d<=days;d++){
+
+  const el=
+   document.createElement("div");
+
+  el.className="day";
+
+  if(
+   d===now.getDate()&&
+   month===now.getMonth()&&
+   year===now.getFullYear()
+  )
+   el.classList.add("today");
+
+  el.innerHTML="<b>"+d+"</b>";
+
+  grid.appendChild(el);
+ }
+}
+
+function changeMonth(amount){
+
+ calendarDate.setMonth(
+  calendarDate.getMonth()+amount
+ );
+
+ renderCalendar();
+}
+
+/* =========================
+   TERMINAL
+========================= */
+
+function terminalCommand(event){
+
+ if(event.key!=="Enter")return;
+
+ const input=event.target;
+
+ const command=input.value.trim();
+
+ input.value="";
+
+ const output=
+  document.getElementById("terminalOutput");
+
+ const line=
+  document.createElement("div");
+
+ line.className="term-line";
+
+ line.innerHTML=
+  "ammar@os:~$ "+safe(command);
+
+ output.appendChild(line);
+
+ const result=
+  document.createElement("div");
+
+ result.className="term-line";
+
+ const c=command.toLowerCase();
+
+ if(c==="help"){
+
+  result.textContent=
+   "Commands: help, clear, date, time, about, apps, echo";
+
+ }else if(c==="clear"){
+
+  output.innerHTML="";
+
+  return;
+
+ }else if(c==="date"){
+
+  result.textContent=
+   new Date().toLocaleDateString();
+
+ }else if(c==="time"){
+
+  result.textContent=
+   new Date().toLocaleTimeString();
+
+ }else if(c==="about"){
+
+  result.textContent=
+   "AmmarOS — personal browser operating system.";
+
+ }else if(c==="apps"){
+
+  result.textContent=
+   "AI, Files, Notes, Tasks, Music, Gallery, Calendar, Calculator, Storage, Terminal, Settings";
+
+ }else if(c.startsWith("echo ")){
+
+  result.textContent=
+   command.slice(5);
+
+ }else if(!c){
+
+  return;
+
+ }else{
+
+  result.textContent=
+   "Command not found. Type help.";
+ }
+
+ output.appendChild(result);
+
+ document.getElementById("terminal")
+  .scrollTop=999999;
+}
+
+/* =========================
+   SEARCH
+========================= */
+
+const searchable=[
+
+ ["Ammar AI","chat","Personal AI assistant"],
+
+ ["Files","files","Import local files"],
+
+ ["Notes","notes","Write and save notes"],
+
+ ["Tasks","tasks","Manage your tasks"],
+
+ ["Calculator","calculator","Calculate numbers"],
+
+ ["Music","music","Play local audio"],
+
+ ["Gallery","gallery","View images"],
+
+ ["Calendar","calendar","Monthly calendar"],
+
+ ["Storage","storage","Saved media"],
+
+ ["Terminal","terminal","Local terminal"],
+
+ ["Settings","settings","Personalize AmmarOS"],
+
+ ["About AmmarOS","about","System information"],
+
+ ["Application Library","apps","All applications"]
+
+];
+
+function openSearch(){
+
+ document.getElementById("searchOverlay")
+  .style.display="flex";
+
+ const input=
+  document.getElementById("searchInput");
+
+ input.value="";
+
+ input.focus();
+
+ searchApps();
+}
+
+function closeSearch(event){
+
+ if(event.target.id==="searchOverlay")
+
+  document.getElementById("searchOverlay")
+   .style.display="none";
+}
+
+function searchApps(){
+
+ const q=
+  document.getElementById("searchInput")
+   .value.toLowerCase();
+
+ const results=
+  document.getElementById("searchResults");
+
+ const matches=
+  searchable.filter(x=>
+   x[0].toLowerCase().includes(q)||
+   x[2].toLowerCase().includes(q)
+  );
+
+ results.innerHTML=
+  matches.map(x=>`
+
+  <div
+   class="result"
+   onclick="
+    document.getElementById('searchOverlay')
+    .style.display='none';
+    openApp('${x[1]}')
+   ">
+
+   <b>${safe(x[0])}</b>
+
+   <small>${safe(x[2])}</small>
+
+  </div>
+
+ `).join("");
+}
+
+/* =========================
+   NOTIFICATIONS
+========================= */
+
+function toggleNotifications(){
+
+ const n=
+  document.getElementById("notification");
+
+ n.style.display=
+  n.style.display==="block"?
+  "none":"block";
+}
+
+/* =========================
+   THEME
+========================= */
+
+function toggleDark(button){
+
+ const dark=
+  button.classList.contains("on");
+
+ button.classList.toggle("on");
+
+ if(dark){
+
+  document.documentElement.style.setProperty(
+   "--bg","#eef0f5"
+  );
+
+  document.documentElement.style.setProperty(
+   "--panel","#ffffff"
+  );
+
+  document.documentElement.style.setProperty(
+   "--panel2","#f0f1f5"
+  );
+
+  document.documentElement.style.setProperty(
+   "--text","#11131a"
+  );
+
+  document.documentElement.style.setProperty(
+   "--muted","#667085"
+  );
+
+ }else{
+
+  document.documentElement.style.setProperty(
+   "--bg","#07080c"
+  );
+
+  document.documentElement.style.setProperty(
+   "--panel","rgba(18,20,29,.88)"
+  );
+
+  document.documentElement.style.setProperty(
+   "--panel2","rgba(30,33,45,.9)"
+  );
+
+  document.documentElement.style.setProperty(
+   "--text","#f8f8fb"
+  );
+
+  document.documentElement.style.setProperty(
+   "--muted","#9298a9"
+  );
+ }
+}
+
+function changeAccent(color){
+
+ document.documentElement.style.setProperty(
+  "--accent",
+  color
+ );
+
+ toast("Accent changed");
+}
+
+/* =========================
+   WALLPAPER
+========================= */
+
+function changeWallpaper(event){
+
+ const file=
+  event.target.files[0];
+
+ if(!file)return;
+
+ if(!file.type.startsWith("image/")){
+
+  toast("Please choose an image");
+
+  return;
+ }
+
+ const reader=
+  new FileReader();
+
+ reader.onload=function(e){
+
+  const desktop=
+   document.getElementById("desktop");
+
+  desktop.style.backgroundImage=
+   `url("${e.target.result}")`;
+
+  desktop.style.backgroundSize=
+   "cover";
+
+  desktop.style.backgroundPosition=
+   "center";
+
+  desktop.style.backgroundRepeat=
+   "no-repeat";
+
+  toast("Wallpaper changed ✓");
+ };
+
+ reader.readAsDataURL(file);
+}
+
+/* =========================
+   STORAGE
+========================= */
+
+function updateStorage(){
+
+ const songs=
+  document.getElementById("storageSongs");
+
+ const files=
+  document.getElementById("storageFiles");
+
+ const images=
+  document.getElementById("storageImages");
+
+ if(songs)
+  songs.textContent=
+   musicLibrary.length;
+
+ if(files)
+  files.textContent=
+   importedFiles.length;
+
+ if(images){
+
+  const gallery=
+   document.querySelectorAll(
+    "#galleryGrid img"
+   ).length;
+
+  images.textContent=
+   gallery;
+ }
+}
+
+/* =========================
+   LOCK SCREEN
+========================= */
+
+function lockOS(){
+
+ document.getElementById("lockScreen")
+  .classList.add("show");
+
+ document.getElementById("pinInput")
+  .value="";
+
+ setTimeout(()=>{
+
+  document.getElementById("pinInput")
+   .focus();
+
+ },100);
+}
+
+function unlockOS(){
+
+ const pin=
+  document.getElementById("pinInput")
+   .value;
+
+ if(pin==="2011"){
+
+  document.getElementById("lockScreen")
+   .classList.remove("show");
+
+  toast("AmmarOS unlocked ✓");
+
+ }else{
+
+  toast("Wrong PIN");
+ }
+}
+
+/* =========================
+   RESET
+========================= */
+
+function resetData(){
+
+ if(!confirm(
+  "Delete all saved notes and tasks?"
+ ))return;
+
+ localStorage.removeItem(
+  "ammarOS_notes"
+ );
+
+ localStorage.removeItem(
+  "ammarOS_tasks"
+ );
+
+ notes=[];
+ tasks=[];
+
+ renderNotes();
+ renderTasks();
+
+ toast("Data reset");
+}
+
+/* =========================
+   KEYBOARD SHORTCUTS
+========================= */
+
+document.addEventListener("keydown",e=>{
+
+ if(
+  (e.ctrlKey||e.metaKey)&&
+  e.key.toLowerCase()==="k"
+ ){
+
+  e.preventDefault();
+
+  openSearch();
+ }
+
+ if(e.key==="Escape"){
+
+  document.getElementById("searchOverlay")
+   .style.display="none";
+ }
+});
+
+/* =========================
+   INITIALIZE
+========================= */
+
+renderNotes();
+renderTasks();
+renderCalendar();
+renderFiles();
+renderMusicLibrary();
+updateStorage();
+
+</script>
+
+</body>
+</html>>
